@@ -1,56 +1,48 @@
-# Welcome to your Expo app 👋
+# Connect
 
-This is an [Expo](https://expo.dev) project created with [`create-expo-app`](https://www.npmjs.com/package/create-expo-app).
+**Connect** is a real-time social messaging mobile application built with React Native, Expo (SDK 58), TypeScript, Expo Router, and Supabase. It combines clean, light-theme messaging with a friend-request-only social connection model.
 
-## Get started
+## Key Features
+- **Light-Theme Design System**: Clean `#FFFFFF` / `#F7F8FC` / `#6C63FF` palette with Inter typography (`@expo-google-fonts/inter`), Reanimated springs, pulsing online indicators, three-dot typing indicators, skeletons, and haptic feedback.
+- **Authentication & Onboarding**: Animated splash, onboarding slides, registration with live `@username` availability checking and optional avatar upload, email-or-username login, password reset, and persistent sessions.
+- **Profiles & Sharing**: Unique `@username` profiles, profile editing, public profile view, deep-link sharing (`connect://profile/<username>`), and scannable QR codes.
+- **Friend-Request Security**: Users can search by name or username and send/accept/reject/cancel friend requests, remove friends, or block users. Messaging is strictly enforced server-side via PostgreSQL RLS and RPCs so only accepted friends can chat.
+- **Real-Time Messaging**: Instant text and private image messaging, optimistic sending with retry, sent/delivered/read receipts, typing indicators (Supabase Realtime Broadcast), online presence (Supabase Realtime Presence), emoji bar, message deletion, and cursor pagination.
+- **Notifications & Privacy**: In-app notifications screen, Expo push notifications support, granular notification preferences, and privacy controls (searchability, online status, read receipts, and blocked users management).
 
-1. Install dependencies
+## Project Structure
+- `app/` — Expo Router screens (auth, 5-tab navigation, chat, profiles, QR share, notifications, settings)
+- `components/` — Light-theme UI primitives, Reanimated animations, chat bubbles, emoji bar, relationship buttons
+- `features/` — `AuthContext` and global `AppDataContext` (Realtime presence & live badges)
+- `services/` — Supabase API modules (`authService`, `profileService`, `friendsService`, `chatService`, `notificationsService`, `storageService`)
+- `supabase/migrations/` — PostgreSQL schema, RLS policies, atomic RPCs, triggers, storage buckets, and Realtime setup
+- `constants/`, `hooks/`, `lib/`, `types/`, `utils/`, `__tests__/`
 
-   ```bash
-   npm install
-   ```
+## Setup
 
-2. Start the app
-
-   ```bash
-   npx expo start
-   ```
-
-In the output, you'll find options to open the app in a
-
-- [development build](https://docs.expo.dev/develop/development-builds/introduction/)
-- [Android emulator](https://docs.expo.dev/workflow/android-studio-emulator/)
-- [iOS simulator](https://docs.expo.dev/workflow/ios-simulator/)
-- [Expo Go](https://expo.dev/go), a limited sandbox for trying out app development with Expo
-
-You can start developing by editing the files inside the **src/app** directory. This project uses [file-based routing](https://docs.expo.dev/router/introduction).
-
-## Get a fresh project
-
-When you're ready, run:
-
+### 1. Environment Variables
+Copy `.env.example` to `.env` and fill in your Supabase project credentials:
 ```bash
-npm run reset-project
+cp .env.example .env
 ```
+Required variables:
+- `EXPO_PUBLIC_SUPABASE_URL`
+- `EXPO_PUBLIC_SUPABASE_ANON_KEY`
+- `EXPO_PUBLIC_EAS_PROJECT_ID` (optional, for remote Expo Push Notifications)
 
-This command will move the starter code to the **example** directory and create a blank **src/app** directory where you can start developing.
+> Never place your Supabase `service_role` key in `.env` or any mobile client code.
 
-### Other setup steps
+### 2. Supabase Database & Storage Setup
+Run the SQL migrations in your Supabase SQL Editor in order:
+1. `supabase/migrations/001_schema.sql`
+2. `supabase/migrations/002_rls_and_functions.sql`
+3. `supabase/migrations/003_storage_and_realtime.sql`
 
-- To set up ESLint for linting, run `npx expo lint`, or follow our guide on ["Using ESLint and Prettier"](https://docs.expo.dev/guides/using-eslint/)
-- If you'd like to set up unit testing, follow our guide on ["Unit Testing with Jest"](https://docs.expo.dev/develop/unit-testing/)
-- Learn more about the TypeScript setup in this template in our guide on ["Using TypeScript"](https://docs.expo.dev/guides/typescript/)
-
-## Learn more
-
-To learn more about developing your project with Expo, look at the following resources:
-
-- [Expo documentation](https://docs.expo.dev/): Learn fundamentals, or go into advanced topics with our [guides](https://docs.expo.dev/guides).
-- [Learn Expo tutorial](https://docs.expo.dev/tutorial/introduction/): Follow a step-by-step tutorial where you'll create a project that runs on Android, iOS, and the web.
-
-## Join the community
-
-Join our community of developers creating universal apps.
-
-- [Expo on GitHub](https://github.com/expo/expo): View our open source platform and contribute.
-- [Discord community](https://chat.expo.dev): Chat with Expo users and ask questions.
+### 3. Run & Verify
+```bash
+npm start
+npm run ios
+npm run android
+npm run typecheck
+npm test
+```
